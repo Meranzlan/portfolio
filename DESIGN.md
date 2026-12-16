@@ -33,7 +33,9 @@ corporate SaaS clutter.
   On phones every entry is one column with the collage under the words.
 - **Metadata** (`.mono`) is uppercase JetBrains Mono with 0.06em tracking. A project's stack is one mono line.
 - **Portrait** is the full photo, uncropped, as a taped polaroid captioned "hello, I'm Imran".
-- **Koma** (FitXP's companion, first stage, blue, as in the app's dark theme) walks along under FitXP's sliding screens. FitXP's screens are rendered from the app in dark mode with sample data, Koma chosen, no debug banner.
+- **Koma** (Seri's companion, first stage, blue, as in the app's dark theme) walks along under Seri's sliding screens. Seri's screens are the Seri website's dark-mode renders with sample data (debug ribbon painted out).
+- **Seri** is the app once called FitXP (renamed 2026-12-07); its tokens are `--seri*`.
+- **Logo** (owner's pick, 2026-12-16, draft B "Typing tile"): `ImranMark.vue`, one soft terracotta tile with block eyes on two feet and a blinking cursor beside it, in the nav; `public/favicon.svg` is the same drawing.
 - **Section titles** are italic Newsreader with a hairline running to the edge, like the notebook's month divider.
 - Reference: Imran's Stitch mobile mock "Tactile Stationery Minimalist" (2026-11-23), adapted to a web page.
 - **Accent** (`--accent`) is for link underlines, focus rings and the one status line.
@@ -52,9 +54,10 @@ night panels is fixed (`--night-ink`) in both themes.
   is the light only.
 - `v-scene` (`src/motion/scene.ts`): scroll progress into `--p`. The intro drifts up and fades as it leaves; the
   Experience timeline draws its line; Areas of expertise lines drift sideways, alternating direction.
-- **No two projects share a layout** (owner, 2026-12-16: uniform rows read as bland). JAKIM Touch: words left, screens
-  riding round a compass ring while the needle settles. FitXP: words across the top, a row of screens on gentle hills
-  sliding sideways, Koma walking along. i-Kredikom 2.0: words right, screens dropping onto a dotted map on pins.
+- **No two projects share a layout** (owner, 2026-12-16: uniform rows read as bland). JAKIM Touch: one big phone holds
+  still on the left while each point scrolls past on the right and brings up its screen (`pointScreens` in content).
+  Seri: name and summary across the top, then the points ride in the same sliding row as the screens, on gentle
+  hills, with Koma walking along. i-Kredikom 2.0: words right, screens dropping onto a dotted map on pins.
 - On screens at least 960 × 700 each project panel pins (sticky) while its fan plays; smaller screens scroll normally.
 - Lenis smooth scrolling (`src/motion/smooth.ts`), a nav that shrinks into a frosted pill once the page moves, and a
   back-to-top button after the first screen.
@@ -67,7 +70,7 @@ Night panels run 1180px wide; reading sections sit in a centred 960px container 
 1. **Header:** mono site name, section links, theme toggle, floating; links hide under 760px; the toggle stays.
 2. **Intro (night):** the taped polaroid beside the mono role and place, a large serif name, the pitch, the italic
    "currently" line and Email / LinkedIn / GitHub buttons.
-3. **Selected work:** one night panel per app (JAKIM Touch, FitXP, i-Kredikom 2.0): number and meta, serif name,
+3. **Selected work:** one night panel per app (JAKIM Touch, Seri, i-Kredikom 2.0): number and meta, serif name,
    tagline, stamp in the app's highlight, bullets, stack line, every screen in that app's own scene, and the
    handwritten note.
 4. **Experience:** paper cards on a timeline, 30% mono / 70% content. **Other work:** two taped notes at different

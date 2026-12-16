@@ -7,6 +7,7 @@ import { scrollToEl } from './motion/smooth'
 import Grain from './components/Grain.vue'
 import ProjectCard from './components/ProjectCard.vue'
 import ThemeToggle from './components/ThemeToggle.vue'
+import ImranMark from './components/ImranMark.vue'
 
 const year = new Date().getFullYear()
 
@@ -38,7 +39,7 @@ function jump(e: MouseEvent) {
   <div @click="jump">
     <header class="top" :class="{ scrolled }">
       <div class="bar">
-        <a class="mono home" href="#top">imran.ikko.space</a>
+        <a class="mono home" href="#top"><ImranMark />imran.ikko.space</a>
         <nav class="mono nav" aria-label="Sections">
           <a href="#work">Work</a>
           <a href="#experience">Experience</a>
@@ -218,6 +219,11 @@ function jump(e: MouseEvent) {
   backdrop-filter: blur(18px) saturate(1.5);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
   border-color: var(--hairline);
+}
+.home {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 .home,
 .nav a {

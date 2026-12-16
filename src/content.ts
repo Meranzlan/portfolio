@@ -11,7 +11,7 @@ export interface Screen {
 }
 
 /** Which app's colours an entry wears (tokens.css). */
-export type Brand = 'jakim' | 'fitxp' | 'ikredikom'
+export type Brand = 'jakim' | 'seri' | 'ikredikom'
 
 export interface Project {
   id: string
@@ -30,6 +30,8 @@ export interface Project {
   stack: string[]
   /** Phone screenshots. A project with none shows a text-only card, never a placeholder. */
   screens: Screen[]
+  /** For a project shown as steps: which screen (index into screens) each point brings up, in order. */
+  pointScreens?: number[]
   /** Shows the app's companion, Koma, in the card's corner. */
   companion?: boolean
 }
@@ -96,6 +98,7 @@ export const projects: Project[] = [
       'A Microsoft Copilot Studio chatbot with secure URL routing, and freeRASP runtime protection to meet government VAPT.',
     ],
     stack: ['Flutter', 'Dart', 'GetX', 'SwiftUI', 'Kotlin', 'WorkManager', 'Huawei HMS', 'freeRASP'],
+    pointScreens: [0, 1, 4, 2, 5, 3],
     screens: [
       { src: '/images/jakim-touch/splash.webp', alt: 'JAKIM Touch splash screen with the app logo and a Mula button' },
       { src: '/images/jakim-touch/home.webp', alt: 'JAKIM Touch home: the next prayer, Zuhur at 1:02 pm, over a mosque photo' },
@@ -106,31 +109,32 @@ export const projects: Project[] = [
     ],
   },
   {
-    id: 'fitxp',
-    brand: 'fitxp',
+    id: 'seri',
+    brand: 'seri',
     stamp: 'In progress · not on the stores yet',
     note: 'Koma, the first companion, lives in the corner of every page.',
-    name: 'FitXP',
-    tagline: 'A gamified nutrition and fitness tracker',
+    name: 'Seri',
+    tagline: 'A food, water, exercise and weight diary made for Malaysian meals',
     meta: ['Personal project', 'Nov 2025 – Present'],
     summary:
-      'An offline-first Flutter app that turns food, water, exercise and weight logs into levels, quests, boss battles, collectible cards and unlockable companions.',
+      'An offline-first Flutter app (first called FitXP) that turns food, water, exercise and weight logs into levels, quests, soft weekly bosses, collectible cards and nine unlockable companions. The diary stays on the phone.',
     points: [
-      'A Malaysian food database of 1,660 foods, served from a Laravel API and synced to the phone for offline use, with photo-based meal logging.',
-      'Home-screen widgets, scheduled notifications, and a Share studio for posting to Instagram, Facebook, Threads and X.',
+      'A Malaysian food database of 1,500+ foods, served from a Laravel API and synced to the phone for offline use, with photo-based meal logging.',
+      'Places: each snap keeps its town, restaurants are searched on OpenStreetMap through the same API, and meals collect into a scrapbook.',
+      'Home-screen widgets, scheduled notifications, and Postbox, a share studio with photo templates for Instagram, Facebook, Threads and X.',
       'Illustrations and companion characters drawn in code with custom painters, covered by golden and unit tests.',
     ],
     stack: ['Flutter', 'Dart', 'drift (SQLite)', 'Laravel REST API', 'Kotlin widgets', 'Figma'],
     companion: true,
-    /* Rendered from the app in dark mode with sample data (a throwaway shot test in Meranzlan/fitxp, not committed). */
+    /* Rendered from the app in dark mode with sample data (the Seri website's screens, 2026-12-16). */
     screens: [
-      { src: '/images/fitxp/today.webp', alt: 'FitXP Today in dark mode: 820 kcal left, water, weight and steps, breakfast on its plate and Koma in the corner' },
-      { src: '/images/fitxp/dial.webp', alt: 'FitXP corner dial open over Today, with Water, Exercise, Tiles, Looks and Progress' },
-      { src: '/images/fitxp/water.webp', alt: 'FitXP Water: Koma filled with 1.5 litres and the Hydrate star earned' },
-      { src: '/images/fitxp/exercise.webp', alt: 'FitXP Exercise: 7,420 steps up the mountain to the Move star, and today’s workouts' },
-      { src: '/images/fitxp/log-breakfast.webp', alt: 'FitXP log sheet: “What did you have for breakfast?”, snap it or search Malaysian dishes' },
-      { src: '/images/fitxp/journal.webp', alt: 'FitXP Today’s page: a notebook page with a meal receipt, a sticky note, the day tracker and a level stamp' },
-      { src: '/images/fitxp/weight.webp', alt: 'FitXP Weight: 72.4 kg, down 1.7 kg this month, with Koma waiting at the 70 kg goal' },
+      { src: '/images/seri/today.webp', alt: 'Seri Today in dark mode: 1,550 kcal left, water, weight and steps, the lunch and snack plates and Koma in the corner' },
+      { src: '/images/seri/log-lunch.webp', alt: 'Seri log sheet: “What did you have for lunch?”, snap it or search Malaysian dishes like nasi lemak' },
+      { src: '/images/seri/water.webp', alt: 'Seri Water: Koma filled to 1.0 of 2.0 litres, with glass, mug and bottle buttons' },
+      { src: '/images/seri/exercise.webp', alt: 'Seri Exercise: steps up the mountain to the Move star, and a Start a walk button' },
+      { src: '/images/seri/places.webp', alt: 'Seri Scrapbook for a trip, Perak & Penang: a polaroid, then each day’s meals and where they were eaten' },
+      { src: '/images/seri/progress.webp', alt: 'Seri Progress: the week’s boss, Old Thornback, with its HP, the level and today’s stars' },
+      { src: '/images/seri/weight.webp', alt: 'Seri Weight: 80.0 kg, steady over the month, with Koma waiting at the 70 kg goal' },
     ],
   },
   {

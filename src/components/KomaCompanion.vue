@@ -1,5 +1,5 @@
 <!--
-  KomaCompanion.vue — Koma, FitXP's first companion, at its first stage
+  KomaCompanion.vue — Koma, Seri's first companion (the app was called FitXP until 2026-12-07), at its first stage
   =====================================================================
   Built like the app's painter (lib/shared/components/companion.dart, _koma): a 4 × 3 block of matcha tiles, the
   middle pair of row two merged into one eye tile with two white eyes, and two deeper-matcha feet. It bobs and blinks
@@ -20,7 +20,7 @@ const body = [0, 1, 2].flatMap((row) =>
 </script>
 
 <template>
-  <svg class="koma" :width="size" :height="size * 1.01" viewBox="-2 -2 185 187" role="img" aria-label="Koma, the FitXP companion">
+  <svg class="koma" :width="size" :height="size * 1.01" viewBox="-2 -2 185 187" role="img" aria-label="Koma, the Seri companion">
     <g class="body">
       <rect v-for="cell in body" :key="`${cell.x}-${cell.y}`" :x="cell.x" :y="cell.y" :width="tile" :height="tile" rx="12" />
       <rect :x="step" :y="step" :width="tile * 2 + gap" :height="tile" rx="12" />

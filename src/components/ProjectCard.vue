@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { Project } from '../content'
 import { night } from '../styles/night'
 import { asset } from '../asset'
@@ -12,13 +12,47 @@ const props = defineProps<{ project: Project; index: number }>()
 // computed() is a derived value that updates when its inputs change, like a getter on a Flutter widget.
 const number = computed(() => String(props.index + 1).padStart(2, '0'))
 
-// Each app gets a scene of its own, so three entries in a row never read as one template (owner, 2026-12-16):
-// JAKIM Touch's screens orbit a compass ring, FitXP's slide past like a walk, i-Kredikom's drop onto a map like pins.
-const scenes = { jakim: 'orbit', fitxp: 'strip', ikredikom: 'pins' } as const
+// Each app gets a scene of its own, so three entries in a row never read as one template (owner, 2026-12-16).
+// JAKIM Touch steps through its points beside one phone, Seri's points and screens slide past together like a walk,
+// and i-Kredikom's screens drop onto a map like pins.
+const scenes = { jakim: 'steps', seri: 'strip', ikredikom: 'pins' } as const
 const scene = computed(() => scenes[props.project.brand])
-const kind = computed(() => ({ orbit: 'eclipse', strip: 'ribbon', pins: 'aura' } as const)[scene.value])
+const kind = computed(() => ({ steps: 'eclipse', strip: 'ribbon', pins: 'aura' } as const)[scene.value])
 const n = computed(() => props.project.screens.length)
 const base = computed(() => night[props.project.brand][0])
+
+// Steps: which point is in the middle of the screen; the phone shows the screen paired with it.
+const active = ref(0)
+const stepEls = ref<HTMLElement[]>([])
+const screenFor = (i: number) => props.project.pointScreens?.[i] ?? i % Math.max(1, n.value)
+let watcher: IntersectionObserver | undefined
+onMounted(() => {
+  if (scene.value !== 'steps') return
+  // A thin band across the middle of the screen: whichever point crosses it becomes the active one.
+  watcher = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) if (e.isIntersecting) active.value = stepEls.value.indexOf(e.target as HTMLElement)
+    },
+    { rootMargin: '-45% 0px -45% 0px' },
+  )
+  stepEls.value.forEach((el) => watcher!.observe(el))
+})
+onBeforeUnmount(() => watcher?.disconnect())
+
+// Strip: Seri's points ride between its screens, so words and pictures move as one line.
+type Item = { kind: 'screen'; i: number } | { kind: 'point'; i: number }
+const strip = computed<Item[]>(() => {
+  const out: Item[] = []
+  const pts = props.project.points.length
+  const every = Math.max(1, Math.floor(n.value / Math.max(1, pts)))
+  let p = 0
+  props.project.screens.forEach((_, i) => {
+    out.push({ kind: 'screen', i })
+    if ((i + 1) % every === 0 && p < pts) out.push({ kind: 'point', i: p++ })
+  })
+  while (p < pts) out.push({ kind: 'point', i: p++ })
+  return out
+})
 
 // Where each dropped pin lands on the map, and its lean (i-Kredikom has four screens; extras wrap around).
 const spots = [
@@ -32,11 +66,58 @@ const spots = [
 <template>
   <section :id="project.id" v-scene class="stage" :class="[`brand-${project.brand}`, scene]">
     <div v-tilt="0" class="pin night" :style="{ '--base': base, '--n': n }">
-      <Grain :kind="kind" :colors="night[project.brand]" />
+      <Grain v-if="scene !== 'steps'" :kind="kind" :colors="night[project.brand]" />
       <!-- A wash of the panel's base colour under the words, so the bright part of the gradient never sits behind text. -->
       <span class="scrim" aria-hidden="true"></span>
 
-      <div class="words">
+      <!-- JAKIM Touch: one phone holds still while the points scroll past it; each point brings its screen up. -->
+      <template v-if="scene === 'steps'">
+        <div class="grain bg" aria-hidden="true"><div class="hold"><Grain :kind="kind" :colors="night[project.brand]" /></div></div>
+        <div class="steps-phone">
+          <div class="hold-phone">
+            <figure class="phone">
+              <img
+                v-for="(s, i) in project.screens"
+                :key="s.src"
+                :src="asset(s.src)"
+                :alt="s.alt"
+                :class="{ on: screenFor(active) === i }"
+                width="540"
+                height="1212"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+            <p v-if="project.note" class="note">{{ project.note }}</p>
+          </div>
+        </div>
+        <div class="steps-words">
+          <div class="lead">
+            <p v-reveal class="mono meta">
+              <span class="no">No. {{ number }}</span> · {{ project.meta.join(' · ') }}
+            </p>
+            <h3 v-reveal="1" class="name">{{ project.name }}</h3>
+            <p v-reveal="2" class="tagline">{{ project.tagline }}</p>
+            <p v-reveal="3" class="stamp mono">{{ project.stamp }}</p>
+            <p v-if="project.summary" v-reveal="4" class="summary">{{ project.summary }}</p>
+          </div>
+          <ol class="step-list">
+            <li
+              v-for="(p, i) in project.points"
+              :key="p"
+              ref="stepEls"
+              class="step"
+              :class="{ on: active === i }"
+            >
+              <span class="mono step-no">{{ String(i + 1).padStart(2, '0') }}</span>
+              <p>{{ p }}</p>
+            </li>
+          </ol>
+          <p class="mono stack"><span class="label">Built with</span> {{ project.stack.join(' · ') }}</p>
+        </div>
+      </template>
+
+      <div v-else class="words">
         <div class="lead">
           <p v-reveal class="mono meta">
             <span class="no">No. {{ number }}</span> · {{ project.meta.join(' · ') }}
@@ -47,28 +128,32 @@ const spots = [
           <p v-if="project.summary" v-reveal="4" class="summary">{{ project.summary }}</p>
         </div>
         <div class="detail">
-          <ul class="points">
+          <ul v-if="scene === 'pins'" class="points">
             <li v-for="(p, i) in project.points" :key="p" v-reveal="i + 3">{{ p }}</li>
           </ul>
           <p v-reveal="4" class="mono stack"><span class="label">Built with</span> {{ project.stack.join(' · ') }}</p>
         </div>
       </div>
 
-      <!-- JAKIM Touch: a compass ring; the screens ride round it as you scroll and the needle settles. -->
-      <div v-if="scene === 'orbit'" class="art orbit-art">
-        <div class="ring" aria-hidden="true"><span class="needle"></span></div>
-        <figure v-for="(s, i) in project.screens" :key="s.src" class="phone" :style="{ '--a': `${(360 / n) * i}deg` }">
-          <img :src="asset(s.src)" :alt="s.alt" width="540" height="1212" loading="lazy" decoding="async" />
-        </figure>
-        <p v-if="project.note" class="note">{{ project.note }}</p>
-      </div>
-
-      <!-- FitXP: a row of screens on gentle hills that slides sideways while the panel holds; Koma walks along. -->
-      <div v-else-if="scene === 'strip'" class="art strip-art">
+      <!-- Seri: a row of screens on gentle hills that slides sideways while the panel holds; Koma walks along. -->
+      <div v-if="scene === 'strip'" class="art strip-art">
         <div class="track">
-          <figure v-for="(s, i) in project.screens" :key="s.src" class="phone" :style="{ '--i': i }">
-            <img :src="asset(s.src)" :alt="s.alt" width="540" height="1212" loading="lazy" decoding="async" />
-          </figure>
+          <template v-for="(it, k) in strip" :key="`${it.kind}-${it.i}`">
+            <figure v-if="it.kind === 'screen'" class="phone" :style="{ '--i': k }">
+              <img
+                :src="asset(project.screens[it.i]!.src)"
+                :alt="project.screens[it.i]!.alt"
+                width="540"
+                height="1212"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+            <p v-else class="card-point" :style="{ '--i': k }">
+              <span class="mono step-no">{{ String(it.i + 1).padStart(2, '0') }}</span>
+              {{ project.points[it.i] }}
+            </p>
+          </template>
         </div>
         <div class="walk">
           <KomaCompanion v-if="project.companion" class="companion" :size="56" />
@@ -77,7 +162,7 @@ const spots = [
       </div>
 
       <!-- i-Kredikom: a dotted map; each screen drops in on its pin, one after another. -->
-      <div v-else class="art pins-art">
+      <div v-if="scene === 'pins'" class="art pins-art">
         <figure
           v-for="(s, i) in project.screens"
           :key="s.src"
@@ -102,8 +187,8 @@ const spots = [
 .brand-jakim {
   --glow: var(--jakim-hi);
 }
-.brand-fitxp {
-  --glow: var(--fitxp-water);
+.brand-seri {
+  --glow: var(--seri-water);
 }
 .brand-ikredikom {
   --glow: var(--ikredikom-hi);
@@ -196,85 +281,97 @@ const spots = [
   color: var(--night-ink);
 }
 
-/* ---------- Orbit (JAKIM Touch): words left, compass right ---------- */
-.orbit .pin {
-  grid-template-columns: 1fr 1.05fr;
+/* ---------- Steps (JAKIM Touch): a held phone left, points scrolling past on the right ---------- */
+.steps .pin {
+  grid-template-columns: 0.8fr 1fr;
+  padding-bottom: 72px;
 }
-.orbit .scrim {
-  background: linear-gradient(to right, color-mix(in srgb, var(--base) 82%, transparent) 30%, transparent 62%);
+.steps .scrim {
+  background: linear-gradient(to left, color-mix(in srgb, var(--base) 82%, transparent) 35%, transparent 70%);
 }
-.orbit-art {
-  --R: 205px;
-  --rot: calc(var(--p, 1) * -150deg);
-  min-height: 560px;
-}
-.ring {
+/* The gradient stays one screen tall and rides along, so a long panel doesn't draw a huge canvas. */
+.bg {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: calc(var(--R) * 2);
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  border: 1.5px solid color-mix(in srgb, var(--glow) 55%, transparent);
-  rotate: var(--rot);
-  scale: calc(0.7 + var(--s) * 0.3);
-  opacity: var(--s);
+  inset: 0;
+  z-index: 0;
 }
-.ring::before {
-  content: '';
+.hold {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.steps-phone {
+  min-width: 0;
+}
+.hold-phone {
+  position: sticky;
+  top: 120px;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+}
+.steps-phone .phone {
+  --w: 250px;
+  position: relative;
+  aspect-ratio: 540 / 1212;
+  padding: 5px;
+  border-radius: 34px;
+}
+.steps-phone .phone img {
   position: absolute;
-  inset: 10px;
-  border-radius: 50%;
-  /* Compass ticks: a thin mark every 10°, drawn as a conic stripe masked to a band inside the rim. */
-  background: repeating-conic-gradient(var(--night-ink-2) 0 0.7deg, transparent 0.7deg 10deg);
-  -webkit-mask: radial-gradient(closest-side, transparent 90%, #000 91%);
-  mask: radial-gradient(closest-side, transparent 90%, #000 91%);
-  opacity: 0.6;
+  inset: 5px;
+  width: calc(100% - 10px);
+  height: calc(100% - 10px);
+  border-radius: 29px;
+  opacity: 0;
+  scale: 0.96;
+  transition:
+    opacity 0.5s var(--ease),
+    scale 0.5s var(--ease);
 }
-.needle {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 4px;
-  height: 46%;
-  translate: -50% -100%;
-  transform-origin: 50% 100%;
-  background: linear-gradient(var(--glow), transparent);
-  border-radius: 2px;
+.steps-phone .phone img.on {
+  opacity: 1;
+  scale: 1;
 }
-.orbit-art .phone {
-  --w: 104px;
-  left: 50%;
-  top: 50%;
-  margin: calc(var(--w) * -1.12) 0 0 calc(var(--w) / -2);
-  border-radius: 16px;
-  padding: 3px;
-  /* Out along the ring at its angle, then turned back upright, so the screens ride round without tipping. */
-  transform: rotate(calc(var(--a) + var(--rot))) translateY(calc(var(--R) * -1 * var(--s)))
-    rotate(calc((var(--a) + var(--rot)) * -1));
-}
-.orbit-art .phone img {
-  border-radius: 13px;
-}
-@media (hover: hover) {
-  .orbit-art .phone:hover {
-    z-index: 5;
-    scale: 1.25;
-    transition: scale 0.3s var(--ease);
-  }
-}
-.orbit-art .note {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 190px;
-  translate: -50% -50%;
+.hold-phone .note {
+  max-width: 250px;
   text-align: center;
-  opacity: var(--s);
+}
+.steps-words {
+  min-width: 0;
+}
+.step-list {
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+}
+.step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: start;
+  min-height: 42vh;
+  padding-top: 18vh;
+  font-size: clamp(19px, 1.9vw, 24px);
+  line-height: 1.4;
+  font-family: var(--serif);
+  color: var(--night-ink-2);
+  opacity: 0.35;
+  transition: opacity 0.4s var(--ease), color 0.4s;
+}
+.step.on {
+  opacity: 1;
+  color: var(--night-ink);
+}
+.step-no {
+  color: var(--glow);
+  padding-top: 0.5em;
+}
+.steps-words .stack {
+  margin-top: 10vh;
 }
 
-/* ---------- Strip (FitXP): words across the top, screens sliding underneath ---------- */
+/* ---------- Strip (Seri): words across the top, screens sliding underneath ---------- */
 .strip .pin {
   grid-template-rows: auto 1fr;
   row-gap: 24px;
@@ -288,8 +385,29 @@ const spots = [
   gap: 44px;
   align-self: start;
 }
-.strip .points {
-  margin-top: 4px;
+.strip .detail {
+  align-self: end;
+}
+.strip .summary {
+  font-size: 15.5px;
+}
+.card-point {
+  flex: none;
+  align-self: center;
+  width: 250px;
+  padding: 18px 20px;
+  border: 1px solid var(--night-line);
+  border-radius: 18px;
+  background: var(--night-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 15px;
+  line-height: 1.5;
+  translate: 0 calc(sin(var(--i) * 1.3) * 26px);
+}
+.card-point .step-no {
+  display: block;
+  margin-bottom: 6px;
 }
 .strip-art {
   display: flex;
@@ -306,6 +424,7 @@ const spots = [
   translate: calc(30cqw * (1 - var(--s)) + var(--p, 1) * (100cqw - 100% - 96px)) 0;
 }
 .strip-art .phone {
+  --w: 132px;
   position: relative;
   /* Hills: every other screen sits higher, like the steps up Exercise's mountain. */
   translate: 0 calc(sin(var(--i) * 1.3) * 26px);
@@ -395,11 +514,15 @@ const spots = [
   .strip.stage {
     height: 300vh;
   }
-  .pin {
+  .strip .pin,
+  .pins .pin {
     position: sticky;
     top: 92px;
     height: calc(100vh - 112px);
     min-height: 600px;
+  }
+  .steps.stage {
+    height: auto;
   }
   .art {
     min-height: 0;
@@ -408,7 +531,7 @@ const spots = [
 
 @media (max-width: 959px) {
   .pin,
-  .orbit .pin,
+  .steps .pin,
   .pins .pin,
   .strip .words {
     grid-template-columns: 1fr;
@@ -423,26 +546,53 @@ const spots = [
     order: 0;
   }
   .scrim,
-  .orbit .scrim,
+  .steps .scrim,
   .strip .scrim,
   .pins .scrim {
     background: linear-gradient(to bottom, color-mix(in srgb, var(--base) 80%, transparent) 45%, transparent 85%);
   }
-  .orbit-art {
-    --R: 118px;
-    min-height: 360px;
+  .steps .pin {
+    padding-bottom: 40px;
   }
-  .orbit-art .phone {
-    --w: 70px;
-    border-radius: 12px;
-    padding: 2px;
+  /* On a phone the held phone sits small at the top, and the points scroll up under it. */
+  .steps-phone {
+    position: sticky;
+    top: 76px;
+    z-index: 3;
+    order: 0;
   }
-  .orbit-art .phone img {
-    border-radius: 10px;
+  .hold-phone {
+    position: static;
+    justify-items: end;
   }
-  .orbit-art .note {
-    width: 120px;
-    font-size: 14px;
+  .steps-phone .phone {
+    --w: 96px;
+    border-radius: 16px;
+    padding: 3px;
+  }
+  .steps-phone .phone img {
+    inset: 3px;
+    width: calc(100% - 6px);
+    height: calc(100% - 6px);
+    border-radius: 13px;
+  }
+  .hold-phone .note {
+    display: none;
+  }
+  .steps-words {
+    margin-top: -200px;
+  }
+  .steps-words .lead {
+    padding-right: 110px;
+  }
+  .step {
+    min-height: 30vh;
+    padding-top: 10vh;
+    padding-right: 104px;
+    font-size: 17px;
+  }
+  .card-point {
+    width: 220px;
   }
   .strip-art {
     min-height: 0;
@@ -458,7 +608,7 @@ const spots = [
   .companion {
     width: 42px;
     height: auto;
-    translate: calc(var(--p, 1) * 20cqw) 0;
+    translate: none;
   }
   .strip-art .note {
     translate: none;

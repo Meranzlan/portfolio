@@ -106,7 +106,8 @@ a {
 .night {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  /* clip, not hidden: hidden would make the panel a scroll box and stop sticky children from sticking. */
+  overflow: clip;
   border-radius: var(--radius-panel);
   color: var(--night-ink);
   --ink: var(--night-ink);

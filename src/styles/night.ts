@@ -6,7 +6,7 @@ export const night = {
   hero: ['#14141c', '#2f4a7a', '#d8c4a2', '#d97d62'],
   contact: ['#121212', '#3a2a24', '#d97d62', '#d8c4a2'],
   jakim: ['#060c2e', '#0b1a5c', '#7d8fd6', '#f5c400'],
-  fitxp: ['#0e1326', '#2b5c8f', '#a9c6e0', '#88d0d6'],
+  seri: ['#0e1326', '#2b5c8f', '#a9c6e0', '#88d0d6'],
   ikredikom: ['#1c0509', '#8e0e1f', '#ffd4d9', '#e3a33a'],
 } as const
 
