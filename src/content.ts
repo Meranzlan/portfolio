@@ -73,7 +73,7 @@ export const profile = {
   pitch:
     'Government apps by day, a calorie tracker with boss battles by night. I build in Flutter and go all the way down to the native bits most people skip: home-screen widgets, Huawei phones, background sync and digital-ID sign-in.',
   email: 'imranazlan06@gmail.com',
-  linkedin: 'https://www.linkedin.com/in/imranazlan',
+  linkedin: 'https://www.linkedin.com/in/imran-azlan-b11848308/',
   github: 'https://github.com/Meranzlan',
   portrait: { src: '/images/portrait.webp', alt: 'Imran Azlan, smiling, with a city skyline behind him' },
 }
