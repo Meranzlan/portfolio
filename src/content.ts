@@ -77,7 +77,7 @@ export const profile = {
   location: 'Putrajaya, Malaysia',
   now: 'currently: Solution Developer, Mobile, at Zen Computer Systems',
   pitch:
-    'Government apps by day, a calorie tracker with boss battles by night. I build in Flutter and go all the way down to the native bits most people skip: home-screen widgets, Huawei phones, background sync and digital-ID sign-in.',
+    'Mobile developer working in Flutter. I care most about the parts users never see but always notice: widgets that stay up to date, apps that run on Huawei phones, and sign-in that just works.',
   email: 'imranazlan06@gmail.com',
   linkedin: 'https://www.linkedin.com/in/imran-azlan-b11848308/',
   github: 'https://github.com/Meranzlan',
