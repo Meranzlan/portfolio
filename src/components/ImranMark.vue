@@ -5,11 +5,12 @@
   beside it as if it's writing code. It bobs and blinks unless the visitor asks for reduced motion.
 -->
 <script setup lang="ts">
-withDefaults(defineProps<{ size?: number }>(), { size: 30 })
+// `still` keeps it from bobbing, for small copies such as the back-to-top button.
+withDefaults(defineProps<{ size?: number; still?: boolean }>(), { size: 30, still: false })
 </script>
 
 <template>
-  <svg class="mark" :height="size" :width="size * 1.59" viewBox="-4 -4 118 74" aria-hidden="true">
+  <svg class="mark" :class="{ still }" :height="size" :width="size * 1.59" viewBox="-4 -4 118 74" aria-hidden="true">
     <g class="body">
       <rect class="tile" x="0" y="0" width="64" height="50" rx="16" />
       <g class="eyes">
@@ -41,15 +42,15 @@ withDefaults(defineProps<{ size?: number }>(), { size: 30 })
   fill: var(--ink);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .body {
+  .mark:not(.still) .body {
     animation: bob 2.8s ease-in-out infinite;
   }
-  .eyes {
+  .mark:not(.still) .eyes {
     transform-box: fill-box;
     transform-origin: center;
     animation: blink 5s infinite;
   }
-  .caret {
+  .mark:not(.still) .caret {
     animation: caret 1.1s steps(1) infinite;
   }
   @keyframes bob {

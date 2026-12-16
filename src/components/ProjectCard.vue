@@ -325,11 +325,10 @@ const spots = [
   scroll-snap-align: start;
   width: 250px;
   padding: 18px 20px;
-  border: 1px solid var(--night-line);
-  border-radius: 18px;
-  background: var(--night-glass);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  /* A torn-off note: dashed edge, a little paper tint, no glass. */
+  border: 1px dashed color-mix(in srgb, var(--night-ink) 45%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--night-ink) 7%, transparent);
   font-size: 15px;
   line-height: 1.5;
   translate: 0 calc(sin(var(--i) * 1.3) * 22px);
@@ -355,9 +354,9 @@ const spots = [
 .arrow {
   width: 44px;
   height: 44px;
-  border: 1px solid var(--night-line);
-  border-radius: var(--radius-control);
-  background: var(--night-glass);
+  border: 1px solid var(--night-ink);
+  border-radius: 4px;
+  background: transparent;
   color: var(--night-ink);
   font-size: 18px;
   cursor: pointer;

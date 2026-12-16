@@ -50,13 +50,12 @@
   --gutter: 24px;
   --hover: 150ms ease;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --radius-panel: 28px;
+  --radius-panel: 10px;
 
   /* Night panels (hero, each project, contact) sit on a moving grain gradient in both themes, so their ink is fixed. */
   --night-ink: #f4efe6;
   --night-ink-2: rgba(244, 239, 230, 0.72);
   --night-line: rgba(244, 239, 230, 0.2);
-  --night-glass: rgba(18, 18, 22, 0.32);
 
   color-scheme: light;
 }

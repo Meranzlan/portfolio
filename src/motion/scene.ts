@@ -2,7 +2,7 @@
 // the visitor scrolls (the phone fan opening, the timeline line drawing).
 //   v-scene         0 when its top reaches 85% down the screen, 1 when its bottom reaches the screen's bottom.
 //   v-scene="'leave'"  0 while it sits at the top, 1 once it has scrolled fully off (the intro fading away).
-// Reduced motion pins every scene at 1, its finished state.
+// Reduced motion holds every scene at its resting state: 1 (played) for 'through', 0 (still in place) for 'leave'.
 import type { Directive } from 'vue'
 
 type Mode = 'through' | 'leave'
@@ -50,7 +50,7 @@ if (!calm) {
 
 export const vScene: Directive<HTMLElement, Mode | undefined> = {
   mounted(el, { value }) {
-    el.style.setProperty('--p', calm ? '1' : '0')
+    el.style.setProperty('--p', calm && value !== 'leave' ? '1' : '0')
     if (calm) return
     live.set(el, value ?? 'through')
     io.observe(el)

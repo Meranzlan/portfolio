@@ -10,7 +10,7 @@ import type { Palette } from '../styles/night'
 
 const props = withDefaults(
   defineProps<{ kind?: 'aura' | 'ribbon' | 'eclipse'; colors: Palette; dither?: number; levels?: number; cell?: number; speed?: number }>(),
-  { kind: 'aura', dither: 0.55, levels: 6, cell: 2, speed: 1 },
+  { kind: 'aura', dither: 0.7, levels: 5, cell: 3, speed: 1 },
 )
 
 // A template ref: Vue fills it with the real <canvas> once it is on the page.

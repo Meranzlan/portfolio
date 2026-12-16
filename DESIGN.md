@@ -60,15 +60,20 @@ night panels is fixed (`--night-ink`) in both themes.
   mouse, arrow keys or the ← → buttons. i-Kredikom 2.0 is the contrast: words right, screens dropping onto a dotted
   map on pins, pinned while it plays. i-Kredikom 2.0: words right, screens dropping onto a dotted map on pins.
 - On screens at least 960 × 700 each project panel pins (sticky) while its fan plays; smaller screens scroll normally.
-- Lenis smooth scrolling (`src/motion/smooth.ts`), a nav that shrinks into a frosted pill once the page moves, and a
-  back-to-top button after the first screen.
+- Lenis smooth scrolling (`src/motion/smooth.ts`).
+- **Own details, not Seri's** (owner, 2026-12-16: the first round copied the Seri website's nav and buttons). The nav
+  is a ruled paper strip, no pill or blur: logo and site name, the section being read ("02 Selected work"), links,
+  and a terracotta line under it that fills as you read down. Back to the top is Imran's mark on a small paper tag
+  that hops. Night panels have 10px corners and a ticket-stub punched top edge; the dither is coarser (3px cells,
+  5 levels) for a printed feel. Buttons are paper and ink with mono labels; point cards are dashed torn-off notes.
 - Reduced motion: no Lenis, no pinning, no tilt, scenes rest at their end state and the gradients hold a still frame.
 
 ## Layout
 
 Night panels run 1180px wide; reading sections sit in a centred 960px container with 24px gutters.
 
-1. **Header:** mono site name, section links, theme toggle, floating; links hide under 760px; the toggle stays.
+1. **Header:** the mark and mono site name, the current section, section links and the theme toggle; the section
+   label and links hide under 760px; the toggle stays.
 2. **Intro (night):** the taped polaroid beside the mono role and place, a large serif name, the pitch, the italic
    "currently" line and Email / LinkedIn / GitHub buttons.
 3. **Selected work:** one night panel per app (JAKIM Touch, Seri, i-Kredikom 2.0): number and meta, serif name,

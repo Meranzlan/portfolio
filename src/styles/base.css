@@ -114,6 +114,18 @@ a {
   --ink-2: var(--night-ink-2);
   --hairline: var(--night-line);
 }
+/* The top edge is punched like a ticket stub (the old journal entries' perforation). */
+.night::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  z-index: 3;
+  height: 9px;
+  background: radial-gradient(circle at 7px 0, var(--canvas) 4.5px, transparent 5px) 0 0 / 16px 9px repeat-x;
+  pointer-events: none;
+}
 .night > :not(.grain) {
   position: relative;
   z-index: 1;

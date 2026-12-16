@@ -11,19 +11,59 @@ import ImranMark from './components/ImranMark.vue'
 
 const year = new Date().getFullYear()
 
-// The nav settles into frosted glass once the page moves; the top button shows after a screen or so.
+// The nav is a ruled strip: it names the section you're reading and fills a line as you go down the page.
+// The top button (Imran's mark) shows after a screen or so.
 const scrolled = ref(false)
 const far = ref(false)
+// Written straight onto the header as a CSS variable, so scrolling never re-renders the page.
+const header = ref<HTMLElement>()
 function onScroll() {
   scrolled.value = scrollY > 12
   far.value = scrollY > innerHeight * 0.9
+  const read = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)
+  header.value?.style.setProperty('--read', read.toFixed(4))
 }
+
+const sections = [
+  { id: 'top', label: 'Hello' },
+  { id: 'work', label: 'Selected work' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'other-work', label: 'Other work' },
+  { id: 'expertise', label: 'Expertise' },
+  { id: 'education', label: 'Education' },
+  { id: 'contact', label: 'Get in touch' },
+]
+const here = ref(0)
+let watcher: IntersectionObserver | undefined
+
 // onMounted / onBeforeUnmount pair up like initState / dispose in Flutter.
 onMounted(() => {
   onScroll()
   addEventListener('scroll', onScroll, { passive: true })
+  // A thin band across the upper middle of the screen: the section crossing it is the one being read.
+  watcher = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) if (e.isIntersecting) here.value = sections.findIndex((s) => s.id === e.target.id)
+    },
+    { rootMargin: '-35% 0px -60% 0px' },
+  )
+  for (const s of sections) {
+    const el = document.getElementById(s.id)
+    if (el) watcher.observe(el)
+  }
 })
-onBeforeUnmount(() => removeEventListener('scroll', onScroll))
+onBeforeUnmount(() => {
+  removeEventListener('scroll', onScroll)
+  watcher?.disconnect()
+})
+
+// The mark hops before the page glides back up.
+const hopping = ref(false)
+function toTop() {
+  hopping.value = true
+  setTimeout(() => (hopping.value = false), 500)
+  scrollToEl(0)
+}
 
 // In-page links glide with the smooth scroller instead of jumping.
 function jump(e: MouseEvent) {
@@ -37,9 +77,13 @@ function jump(e: MouseEvent) {
 
 <template>
   <div @click="jump">
-    <header class="top" :class="{ scrolled }">
+    <header ref="header" class="top" :class="{ scrolled }">
       <div class="bar">
-        <a class="mono home" href="#top"><ImranMark />imran.ikko.space</a>
+        <a class="home" href="#top"><ImranMark /><span class="mono">imran.ikko.space</span></a>
+        <!-- :key makes a new label for each section, so its little rise plays again on every change. -->
+        <p :key="here" class="mono where" aria-hidden="true">
+          <span class="idx">{{ String(here + 1).padStart(2, '0') }}</span> {{ sections[here]!.label }}
+        </p>
         <nav class="mono nav" aria-label="Sections">
           <a href="#work">Work</a>
           <a href="#experience">Experience</a>
@@ -47,11 +91,12 @@ function jump(e: MouseEvent) {
           <ThemeToggle />
         </nav>
       </div>
+      <span class="read-line" aria-hidden="true"></span>
     </header>
 
-    <main id="top">
+    <main>
       <!-- The intro: a night panel with the portrait taped on; it drifts up and fades as you scroll away. -->
-      <section v-scene="'leave'" class="frame intro-wrap">
+      <section id="top" v-scene="'leave'" class="frame intro-wrap">
         <div v-tilt="0" class="intro night">
           <Grain kind="aura" :colors="night.hero" />
           <figure v-reveal v-tilt="10" class="polaroid">
@@ -110,7 +155,7 @@ function jump(e: MouseEvent) {
       </section>
 
       <!-- Other work: two notes taped onto the page at slightly different angles. -->
-      <section class="wrap section">
+      <section id="other-work" class="wrap section">
         <h2 v-reveal class="heading">Other work</h2>
         <div class="notes">
           <article v-for="(o, i) in otherWork" :key="o.name" v-reveal="i" v-tilt="6" class="card taped" :class="`n${i}`">
@@ -123,7 +168,7 @@ function jump(e: MouseEvent) {
       </section>
 
       <!-- Expertise: big italic lines that drift sideways, alternating direction, as you scroll past. -->
-      <section v-scene class="section skills">
+      <section id="expertise" v-scene class="section skills">
         <h2 v-reveal class="heading wrap">Areas of expertise</h2>
         <div v-for="(g, i) in skills" :key="g.name" class="drift" :class="{ back: i % 2 }">
           <p class="mono">{{ g.name }}</p>
@@ -136,7 +181,7 @@ function jump(e: MouseEvent) {
       </section>
 
       <!-- Education: each school a ruled entry with its grades inked on as a stamp. -->
-      <section class="wrap section">
+      <section id="education" class="wrap section">
         <h2 v-reveal class="heading">Education</h2>
         <div v-for="(e, i) in education" :key="e.school" v-reveal="i" class="study">
           <div class="mono side">
@@ -169,8 +214,9 @@ function jump(e: MouseEvent) {
       <p>© {{ year }} {{ profile.fullName }}</p>
     </footer>
 
-    <button type="button" class="up" :class="{ show: far }" aria-label="Back to the top" @click="scrollToEl(0)">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5 5 12.5h4.5V19h5v-6.5H19z" /></svg>
+    <button type="button" class="up" :class="{ show: far, hopping }" aria-label="Back to the top" @click="toTop">
+      <ImranMark :size="26" still />
+      <span class="mono">Top</span>
     </button>
   </div>
 </template>
@@ -190,40 +236,66 @@ function jump(e: MouseEvent) {
   padding-right: var(--gutter);
 }
 
-/* The nav floats; once the page moves it shrinks into a frosted pill. */
+/* The nav is a ruled strip on the page's own paper; a terracotta line under it fills as you read down. */
 .top {
   position: sticky;
   top: 0;
   z-index: 40;
-  padding: 12px 12px 0;
+  background: var(--canvas);
+  transition: border-color 0.3s;
+  border-bottom: 1px solid transparent;
+}
+.scrolled {
+  border-bottom-color: var(--hairline);
 }
 .bar {
   max-width: var(--wide);
   margin: 0 auto;
   height: 60px;
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 16px;
-  padding: 0 14px 0 22px;
-  border: 1px solid transparent;
-  border-radius: 20px;
-  transition:
-    max-width 0.45s var(--ease),
-    background 0.35s,
-    border-color 0.35s;
+  padding: 0 24px;
 }
-.scrolled .bar {
-  max-width: 760px;
-  background: color-mix(in srgb, var(--canvas) 70%, transparent);
-  backdrop-filter: blur(18px) saturate(1.5);
-  -webkit-backdrop-filter: blur(18px) saturate(1.5);
-  border-color: var(--hairline);
+.read-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  scale: var(--read, 0) 1;
+}
+.where {
+  margin: 0;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.where .idx {
+  color: var(--accent);
+  margin-right: 6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .where {
+    animation: rise 0.3s var(--ease);
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+}
+.nav {
+  justify-self: end;
 }
 .home {
   display: flex;
   align-items: center;
   gap: 12px;
+  justify-self: start;
 }
 .home,
 .nav a {
@@ -320,23 +392,25 @@ function jump(e: MouseEvent) {
   gap: 12px;
   margin-top: 28px;
 }
+/* Paper and ink buttons with mono labels, like tabs cut from the page. */
 .btn {
-  --glow: #fff;
+  --glow: var(--accent);
   --spot-r: 90px;
   overflow: hidden;
-  padding: 10px 18px;
-  border: 1px solid var(--night-line);
-  border-radius: var(--radius-control);
-  background: var(--night-glass);
-  backdrop-filter: blur(8px);
+  padding: 10px 16px;
+  border: 1px solid var(--night-ink);
+  border-radius: 4px;
+  background: transparent;
   color: var(--night-ink);
   text-decoration: none;
-  font-weight: 500;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .btn.solid {
   background: var(--night-ink);
   color: #1e1e1c;
-  border-color: var(--night-ink);
 }
 .cue {
   position: absolute;
@@ -565,20 +639,21 @@ function jump(e: MouseEvent) {
   padding-bottom: 40px;
 }
 
+/* Back to the top: Imran's mark on a paper tag; it hops when pressed. */
 .up {
   position: fixed;
   right: 20px;
   bottom: 20px;
   z-index: 40;
-  width: 52px;
-  height: 52px;
-  border: 0;
-  border-radius: 16px;
-  cursor: pointer;
   display: grid;
-  place-items: center;
-  background: var(--accent);
-  color: #fff;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 10px 8px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink-2);
+  cursor: pointer;
   opacity: 0;
   translate: 0 16px;
   pointer-events: none;
@@ -586,23 +661,33 @@ function jump(e: MouseEvent) {
     opacity 0.3s,
     translate 0.3s var(--ease);
 }
+.up .mono {
+  font-size: 10px;
+}
 .up.show {
   opacity: 1;
   translate: 0 0;
   pointer-events: auto;
 }
-.up svg {
-  width: 24px;
-  height: 24px;
-  fill: currentColor;
+@media (prefers-reduced-motion: no-preference) {
+  .up.hopping :deep(.mark) {
+    animation: hop 0.5s var(--ease);
+  }
+  @keyframes hop {
+    40% {
+      transform: translateY(-14px);
+    }
+  }
 }
 
 @media (max-width: 760px) {
-  .nav a {
+  .nav a,
+  .where {
     display: none;
   }
   .bar {
-    padding: 0 10px 0 16px;
+    grid-template-columns: 1fr auto;
+    padding: 0 12px 0 16px;
   }
   .intro {
     grid-template-columns: 1fr;
