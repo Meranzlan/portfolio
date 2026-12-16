@@ -18,9 +18,10 @@ npm run type-check  # vue-tsc only
    (images go in `public/images/`). Components only lay content out.
 2. **Never invent claims.** No download counts, ratings, launch dates, awards or testimonials that the owner has not
    given. MyTax (LHDN) stays off the site until it launches. → `PRODUCT.md`
-3. **Editorial Tactile Minimalism** (owner, 2026-11-23; the FitXP dark look is retired). Warm paper, 1px hairline
-   borders, Newsreader headings, Inter body, JetBrains Mono metadata. No box-shadows, no gradients, no SaaS
-   clutter. Light is primary; dark follows the system or the toggle. → `DESIGN.md`
+3. **Editorial Tactile Minimalism with night panels** (owner, 2026-11-23; motion round 2026-12-16, after the Seri
+   website). Warm paper, 1px hairline borders, Newsreader headings, Inter body, JetBrains Mono metadata. Gradients
+   only as the dithered grain of night panels (`Grain.vue`); no box-shadows, no SaaS clutter. Light is primary; dark
+   follows the system or the toggle. Every motion honours `prefers-reduced-motion`. → `DESIGN.md`
 4. **Tokens only.** Colours, type, radii and timing come from `src/styles/tokens.css`. Never a hex in a component.
 5. **Learning project.** The owner is a Flutter developer learning Vue: conventional, readable code with a short
    *why* comment where a Vue concept first appears.

@@ -4,5 +4,10 @@ import { createApp } from 'vue'
 import './styles/tokens.css'
 import './styles/base.css'
 import App from './App.vue'
+import { vTilt } from './motion/tilt'
+import { vReveal } from './motion/reveal'
+import { vScene } from './motion/scene'
+import './motion/smooth'
 
-createApp(App).mount('#app')
+// .directive() registers v-tilt, v-reveal and v-scene for every component on the page.
+createApp(App).directive('tilt', vTilt).directive('reveal', vReveal).directive('scene', vScene).mount('#app')
