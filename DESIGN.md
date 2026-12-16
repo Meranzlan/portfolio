@@ -33,7 +33,7 @@ corporate SaaS clutter.
   On phones every entry is one column with the collage under the words.
 - **Metadata** (`.mono`) is uppercase JetBrains Mono with 0.06em tracking. A project's stack is one mono line.
 - **Portrait** is the full photo, uncropped, as a taped polaroid captioned "hello, I'm Imran".
-- **Koma** (Seri's companion, first stage, blue, as in the app's dark theme) walks along under Seri's sliding screens. Seri's screens are the Seri website's dark-mode renders with sample data (debug ribbon painted out).
+- **Koma** (Seri's companion, first stage, blue, as in the app's dark theme) stands under Seri's slider beside the note. Seri's screens are the Seri website's dark-mode renders with sample data (debug ribbon painted out).
 - **Seri** is the app once called FitXP (renamed 2026-12-07); its tokens are `--seri*`.
 - **Logo** (owner's pick, 2026-12-16, draft B "Typing tile"): `ImranMark.vue`, one soft terracotta tile with block eyes on two feet and a blinking cursor beside it, in the nav; `public/favicon.svg` is the same drawing.
 - **Section titles** are italic Newsreader with a hairline running to the edge, like the notebook's month divider.
@@ -54,10 +54,11 @@ night panels is fixed (`--night-ink`) in both themes.
   is the light only.
 - `v-scene` (`src/motion/scene.ts`): scroll progress into `--p`. The intro drifts up and fades as it leaves; the
   Experience timeline draws its line; Areas of expertise lines drift sideways, alternating direction.
-- **No two projects share a layout** (owner, 2026-12-16: uniform rows read as bland). JAKIM Touch: one big phone holds
-  still on the left while each point scrolls past on the right and brings up its screen (`pointScreens` in content).
-  Seri: name and summary across the top, then the points ride in the same sliding row as the screens, on gentle
-  hills, with Koma walking along. i-Kredikom 2.0: words right, screens dropping onto a dotted map on pins.
+- **Projects** (owner, 2026-12-16, after trying a compass orbit and a step-through for JAKIM Touch): JAKIM Touch and
+  Seri share the proven layout, words across the top and a horizontal slider of screens underneath with the points
+  as glass cards between them (paired by `pointScreens` where given), on gentle hills; swipe, trackpad, drag with a
+  mouse, arrow keys or the ← → buttons. i-Kredikom 2.0 is the contrast: words right, screens dropping onto a dotted
+  map on pins, pinned while it plays. i-Kredikom 2.0: words right, screens dropping onto a dotted map on pins.
 - On screens at least 960 × 700 each project panel pins (sticky) while its fan plays; smaller screens scroll normally.
 - Lenis smooth scrolling (`src/motion/smooth.ts`), a nav that shrinks into a frosted pill once the page moves, and a
   back-to-top button after the first screen.
