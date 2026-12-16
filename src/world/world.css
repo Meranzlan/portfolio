@@ -1,0 +1,44 @@
+/*
+ * The dither world (experiment): the page itself is night, so every token is the night one and there are no
+ * panels. The #w id selector outranks the light/dark theme rules in tokens.css.
+ */
+html#w {
+  --canvas: #0d0d12;
+  --paper: rgba(244, 239, 230, 0.05);
+  --ink: #f4efe6;
+  --ink-2: rgba(244, 239, 230, 0.7);
+  --hairline: rgba(244, 239, 230, 0.18);
+  --accent: #e08a6d;
+  --accent-tint: rgba(224, 138, 109, 0.16);
+  --dot: transparent;
+  color-scheme: dark;
+}
+html#w body {
+  background: transparent;
+}
+/* Panels melt into the world: no fill, no punched edge, no clipping. */
+html#w .night {
+  background: none;
+  border-radius: 0;
+  overflow: visible;
+  overflow-x: clip;
+}
+html#w .night::before {
+  display: none;
+}
+
+/* The portrait is printed in dots straight onto the world, so the polaroid's paper and tape go. */
+html#w .polaroid {
+  background: none;
+  padding: 0;
+  rotate: none;
+  border: 0;
+}
+html#w .polaroid .tape {
+  display: none;
+}
+html#w .polaroid figcaption {
+  font-family: var(--mono);
+  font-size: var(--meta);
+  color: var(--ink-2);
+}

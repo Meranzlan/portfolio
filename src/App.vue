@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { profile, projects, experience, otherWork, skills, education } from './content'
-import { night } from './styles/night'
 import { asset } from './asset'
 import { scrollToEl } from './motion/smooth'
-import Grain from './components/Grain.vue'
+import DitherWorld from './world/DitherWorld.vue'
+import ParticlePortrait from './world/ParticlePortrait.vue'
+import ExplodedPhone from './world/ExplodedPhone.vue'
+import AsciiMark from './world/AsciiMark.vue'
 import ProjectCard from './components/ProjectCard.vue'
-import ThemeToggle from './components/ThemeToggle.vue'
 import ImranMark from './components/ImranMark.vue'
 
 const year = new Date().getFullYear()
@@ -77,6 +78,7 @@ function jump(e: MouseEvent) {
 
 <template>
   <div @click="jump">
+    <DitherWorld />
     <header ref="header" class="top" :class="{ scrolled }">
       <div class="bar">
         <a class="home" href="#top"><ImranMark /><span class="mono">imran.ikko.space</span></a>
@@ -88,7 +90,6 @@ function jump(e: MouseEvent) {
           <a href="#work">Work</a>
           <a href="#experience">Experience</a>
           <a href="#contact">Contact</a>
-          <ThemeToggle />
         </nav>
       </div>
       <span class="read-line" aria-hidden="true"></span>
@@ -96,12 +97,11 @@ function jump(e: MouseEvent) {
 
     <main>
       <!-- The intro: a night panel with the portrait taped on; it drifts up and fades as you scroll away. -->
-      <section id="top" v-scene="'leave'" class="frame intro-wrap">
+      <section id="top" v-world="'hero'" v-scene="'leave'" class="frame intro-wrap">
         <div v-tilt="0" class="intro night">
-          <Grain kind="aura" :colors="night.hero" />
           <figure v-reveal v-tilt="10" class="polaroid">
             <span class="tape" aria-hidden="true"></span>
-            <img :src="asset(profile.portrait.src)" :alt="profile.portrait.alt" width="800" height="800" />
+            <ParticlePortrait :src="asset(profile.portrait.src)" :alt="profile.portrait.alt" />
             <figcaption>hello, I’m Imran</figcaption>
           </figure>
           <div class="intro-words">
@@ -119,16 +119,20 @@ function jump(e: MouseEvent) {
         </div>
       </section>
 
-      <section id="work" class="frame section">
-        <h2 v-reveal class="heading wrap">Selected work</h2>
+      <section id="work" v-world="'build'" class="frame section">
+        <h2 v-reveal v-decode class="heading wrap">Selected work</h2>
         <div class="stages">
-          <ProjectCard v-for="(p, i) in projects" :key="p.id" :project="p" :index="i" />
+          <template v-for="(p, i) in projects" :key="p.id">
+            <ProjectCard :project="p" :index="i" />
+            <!-- After JAKIM Touch: the same app taken apart, layer by layer. -->
+            <ExplodedPhone v-if="p.brand === 'jakim'" :project="p" />
+          </template>
         </div>
       </section>
 
       <!-- Experience: a timeline whose line draws itself as you scroll down it. -->
-      <section id="experience" class="wrap section">
-        <h2 v-reveal class="heading">Experience</h2>
+      <section id="experience" v-world="'story'" class="wrap section">
+        <h2 v-reveal v-decode class="heading">Experience</h2>
         <div v-scene class="timeline">
           <span class="line" aria-hidden="true"></span>
           <article v-for="r in experience" :key="r.company" v-reveal v-tilt="3" class="role card">
@@ -155,8 +159,8 @@ function jump(e: MouseEvent) {
       </section>
 
       <!-- Other work: two notes taped onto the page at slightly different angles. -->
-      <section id="other-work" class="wrap section">
-        <h2 v-reveal class="heading">Other work</h2>
+      <section id="other-work" v-world="'story'" class="wrap section">
+        <h2 v-reveal v-decode class="heading">Other work</h2>
         <div class="notes">
           <article v-for="(o, i) in otherWork" :key="o.name" v-reveal="i" v-tilt="6" class="card taped" :class="`n${i}`">
             <span class="tape" aria-hidden="true"></span>
@@ -168,8 +172,8 @@ function jump(e: MouseEvent) {
       </section>
 
       <!-- Expertise: big italic lines that drift sideways, alternating direction, as you scroll past. -->
-      <section id="expertise" v-scene class="section skills">
-        <h2 v-reveal class="heading wrap">Areas of expertise</h2>
+      <section id="expertise" v-world="'story'" v-scene class="section skills">
+        <h2 v-reveal v-decode class="heading wrap">Areas of expertise</h2>
         <div v-for="(g, i) in skills" :key="g.name" class="drift" :class="{ back: i % 2 }">
           <p class="mono">{{ g.name }}</p>
           <p class="words-line">
@@ -181,8 +185,8 @@ function jump(e: MouseEvent) {
       </section>
 
       <!-- Education: each school a ruled entry with its grades inked on as a stamp. -->
-      <section id="education" class="wrap section">
-        <h2 v-reveal class="heading">Education</h2>
+      <section id="education" v-world="'story'" class="wrap section">
+        <h2 v-reveal v-decode class="heading">Education</h2>
         <div v-for="(e, i) in education" :key="e.school" v-reveal="i" class="study">
           <div class="mono side">
             <p>{{ e.when }}</p>
@@ -196,10 +200,9 @@ function jump(e: MouseEvent) {
         </div>
       </section>
 
-      <section id="contact" class="frame section">
+      <section id="contact" v-world="'contact'" class="frame section">
         <div v-tilt="0" class="contact night">
-          <Grain kind="eclipse" :colors="night.contact" />
-          <h2 v-reveal class="big">Get in touch</h2>
+          <h2 v-reveal v-decode class="big">Get in touch</h2>
           <p v-reveal="1" class="contact-text">
             The quickest way to reach me is email:
             <a class="link" :href="`mailto:${profile.email}`">{{ profile.email }}</a>. I’m also on
@@ -211,6 +214,7 @@ function jump(e: MouseEvent) {
     </main>
 
     <footer class="wrap mono foot">
+      <AsciiMark />
       <p>© {{ year }} {{ profile.fullName }}</p>
     </footer>
 

@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import type { Project } from '../content'
 import { night } from '../styles/night'
 import { asset } from '../asset'
-import Grain from './Grain.vue'
+import HalftoneImg from '../world/HalftoneImg.vue'
 import KomaCompanion from './KomaCompanion.vue'
 
 // defineProps declares what the parent passes in, like a Flutter widget's final fields.
@@ -70,18 +70,15 @@ const spots = [
 </script>
 
 <template>
-  <section :id="project.id" v-scene class="stage" :class="[`brand-${project.brand}`, scene]">
+  <section :id="project.id" v-world="project.brand" v-scene class="stage" :class="[`brand-${project.brand}`, scene]">
     <div v-tilt="0" class="pin night" :style="{ '--base': base }">
-      <Grain :kind="kind" :colors="night[project.brand]" />
-      <!-- A wash of the panel's base colour under the words, so the bright part of the gradient never sits behind text. -->
-      <span class="scrim" aria-hidden="true"></span>
 
       <div class="words">
         <div class="lead">
           <p v-reveal class="mono meta">
             <span class="no">No. {{ number }}</span> · {{ project.meta.join(' · ') }}
           </p>
-          <h3 v-reveal="1" class="name">{{ project.name }}</h3>
+          <h3 v-reveal="1" v-decode class="name">{{ project.name }}</h3>
           <p v-reveal="2" class="tagline">{{ project.tagline }}</p>
           <p v-reveal="3" class="stamp mono">{{ project.stamp }}</p>
           <p v-if="project.summary" v-reveal="4" class="summary">{{ project.summary }}</p>
@@ -112,15 +109,7 @@ const spots = [
         >
           <template v-for="(it, k) in strip" :key="`${it.kind}-${it.i}`">
             <figure v-if="it.kind === 'screen'" class="phone" :style="{ '--i': k }">
-              <img
-                :src="asset(project.screens[it.i]!.src)"
-                :alt="project.screens[it.i]!.alt"
-                width="540"
-                height="1212"
-                loading="lazy"
-                decoding="async"
-                draggable="false"
-              />
+              <HalftoneImg :src="asset(project.screens[it.i]!.src)" :alt="project.screens[it.i]!.alt" />
             </figure>
             <p v-else class="card-point" :style="{ '--i': k }">
               <span class="mono step-no">{{ String(it.i + 1).padStart(2, '0') }}</span>
@@ -152,7 +141,7 @@ const spots = [
           }"
         >
           <span class="marker" aria-hidden="true"></span>
-          <img :src="asset(s.src)" :alt="s.alt" width="540" height="1212" loading="lazy" decoding="async" />
+          <HalftoneImg :src="asset(s.src)" :alt="s.alt" />
         </figure>
         <p v-if="project.note" class="note">{{ project.note }}</p>
       </div>
@@ -244,7 +233,7 @@ const spots = [
   border-radius: 22px;
   outline: 1px solid var(--night-line);
 }
-.phone img {
+.phone :deep(.ht) {
   width: 100%;
   height: auto;
   border-radius: 18px;
