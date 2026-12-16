@@ -108,10 +108,12 @@ function jump(e: MouseEvent) {
         </div>
       </section>
 
+      <!-- Other work: two notes taped onto the page at slightly different angles. -->
       <section class="wrap section">
         <h2 v-reveal class="heading">Other work</h2>
-        <div class="pair">
-          <article v-for="(o, i) in otherWork" :key="o.name" v-reveal="i" v-tilt="5" class="card small-card">
+        <div class="notes">
+          <article v-for="(o, i) in otherWork" :key="o.name" v-reveal="i" v-tilt="6" class="card taped" :class="`n${i}`">
+            <span class="tape" aria-hidden="true"></span>
             <p class="mono">{{ o.when }} · {{ o.context }}</p>
             <h3 class="title small">{{ o.name }}</h3>
             <p>{{ o.note }}</p>
@@ -119,23 +121,32 @@ function jump(e: MouseEvent) {
         </div>
       </section>
 
-      <section class="wrap section">
-        <h2 v-reveal class="heading">Areas of expertise</h2>
-        <div v-for="(g, i) in skills" :key="g.name" v-reveal="i % 4" class="row tight">
-          <p class="mono side">{{ g.name }}</p>
-          <p class="main">{{ g.items.join(', ') }}</p>
+      <!-- Expertise: big italic lines that drift sideways, alternating direction, as you scroll past. -->
+      <section v-scene class="section skills">
+        <h2 v-reveal class="heading wrap">Areas of expertise</h2>
+        <div v-for="(g, i) in skills" :key="g.name" class="drift" :class="{ back: i % 2 }">
+          <p class="mono">{{ g.name }}</p>
+          <p class="words-line">
+            <template v-for="(item, j) in g.items" :key="item"
+              ><span v-if="j" class="sep" aria-hidden="true"> · </span>{{ item }}</template
+            >
+          </p>
         </div>
       </section>
 
+      <!-- Education: each school a ruled entry with its grades inked on as a stamp. -->
       <section class="wrap section">
         <h2 v-reveal class="heading">Education</h2>
-        <div class="pair">
-          <article v-for="(e, i) in education" :key="e.school" v-reveal="i" v-tilt="5" class="card small-card">
-            <p class="mono">{{ e.when }} · {{ e.where }}</p>
-            <h3 class="title small">{{ e.title }}</h3>
+        <div v-for="(e, i) in education" :key="e.school" v-reveal="i" class="study">
+          <div class="mono side">
+            <p>{{ e.when }}</p>
+            <p>{{ e.where }}</p>
+          </div>
+          <div>
+            <h3 class="title">{{ e.title }}</h3>
             <p>{{ e.school }}</p>
-            <p class="mono note-line">{{ e.note }}</p>
-          </article>
+          </div>
+          <p class="mono grade" :class="`g${i}`">{{ e.note }}</p>
         </div>
       </section>
 
@@ -443,28 +454,84 @@ function jump(e: MouseEvent) {
   color: var(--accent);
 }
 
-.pair {
+.notes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 28px;
+  align-items: start;
+  padding-top: 12px;
 }
-.small-card {
-  padding: 24px 26px;
+.taped {
+  position: relative;
+  padding: 30px 28px 26px;
 }
-.note-line {
-  margin-top: 10px;
+.n0 {
+  rotate: -1.6deg;
+}
+.n1 {
+  rotate: 1.8deg;
+  margin-top: 48px;
+}
+.taped .tape {
+  top: -13px;
+  width: 84px;
+  height: 24px;
+  background: var(--tape);
 }
 
-.row {
-  display: grid;
-  grid-template-columns: 30% 1fr;
-  gap: 32px;
-  padding: 14px 0;
-  border-top: 1px solid var(--hairline);
-  align-items: baseline;
+.skills {
+  overflow: hidden;
 }
-.row:first-of-type {
-  border-top: 0;
+.drift {
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: 16px var(--gutter);
+  border-top: 1px solid var(--hairline);
+  /* Each line slides a little as the section passes; odd lines go the other way. */
+  translate: calc((var(--p, 0.5) - 0.5) * 90px) 0;
+}
+.drift.back {
+  translate: calc((var(--p, 0.5) - 0.5) * -90px) 0;
+}
+.drift:last-child {
+  border-bottom: 1px solid var(--hairline);
+}
+.words-line {
+  margin-top: 4px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(22px, 3vw, 36px);
+  line-height: 1.25;
+  letter-spacing: var(--tracking-tight);
+}
+.sep {
+  color: var(--accent);
+  font-style: normal;
+}
+
+.study {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30% 1fr auto;
+  gap: 32px;
+  align-items: center;
+  padding: 26px 0;
+  border-top: 1px solid var(--hairline);
+}
+.grade {
+  padding: 8px 12px;
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  color: var(--accent);
+  font-weight: 600;
+  max-width: 15em;
+  text-align: center;
+}
+.g0 {
+  rotate: -4deg;
+}
+.g1 {
+  rotate: 3deg;
 }
 
 /* Contact */
@@ -557,15 +624,28 @@ function jump(e: MouseEvent) {
     left: -26px;
   }
   .role,
-  .row {
+  .study {
     grid-template-columns: 1fr;
     gap: 8px;
   }
+  .grade {
+    justify-self: start;
+    margin-top: 6px;
+  }
+  .notes {
+    grid-template-columns: 1fr;
+  }
+  .n1 {
+    margin-top: 0;
+  }
+  .drift {
+    translate: calc((var(--p, 0.5) - 0.5) * 40px) 0;
+  }
+  .drift.back {
+    translate: calc((var(--p, 0.5) - 0.5) * -40px) 0;
+  }
   .role {
     padding: 22px 20px;
-  }
-  .pair {
-    grid-template-columns: 1fr;
   }
   .contact {
     padding: 64px 22px;

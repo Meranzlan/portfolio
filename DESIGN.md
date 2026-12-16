@@ -33,7 +33,7 @@ corporate SaaS clutter.
   On phones every entry is one column with the collage under the words.
 - **Metadata** (`.mono`) is uppercase JetBrains Mono with 0.06em tracking. A project's stack is one mono line.
 - **Portrait** is the full photo, uncropped, as a taped polaroid captioned "hello, I'm Imran".
-- **Koma** (FitXP's companion, first stage, blue, as in the app's dark theme) hops in beside FitXP's fan once it opens. FitXP's screens are rendered from the app in dark mode with sample data, Koma chosen, no debug banner.
+- **Koma** (FitXP's companion, first stage, blue, as in the app's dark theme) walks along under FitXP's sliding screens. FitXP's screens are rendered from the app in dark mode with sample data, Koma chosen, no debug banner.
 - **Section titles** are italic Newsreader with a hairline running to the edge, like the notebook's month divider.
 - Reference: Imran's Stitch mobile mock "Tactile Stationery Minimalist" (2026-11-23), adapted to a web page.
 - **Accent** (`--accent`) is for link underlines, focus rings and the one status line.
@@ -50,8 +50,11 @@ night panels is fixed (`--night-ink`) in both themes.
 - `v-reveal` (`src/motion/reveal.ts`): rises in the first time it scrolls into view; a number staggers it.
 - `v-tilt` (`src/motion/tilt.ts`): leans toward the cursor with a soft light (`--glow`) on fine pointers; `v-tilt="0"`
   is the light only.
-- `v-scene` (`src/motion/scene.ts`): scroll progress into `--p`. The intro drifts up and fades as it leaves; each
-  project's screens open like a hand of cards; the Experience timeline draws its line.
+- `v-scene` (`src/motion/scene.ts`): scroll progress into `--p`. The intro drifts up and fades as it leaves; the
+  Experience timeline draws its line; Areas of expertise lines drift sideways, alternating direction.
+- **No two projects share a layout** (owner, 2026-12-16: uniform rows read as bland). JAKIM Touch: words left, screens
+  riding round a compass ring while the needle settles. FitXP: words across the top, a row of screens on gentle hills
+  sliding sideways, Koma walking along. i-Kredikom 2.0: words right, screens dropping onto a dotted map on pins.
 - On screens at least 960 × 700 each project panel pins (sticky) while its fan plays; smaller screens scroll normally.
 - Lenis smooth scrolling (`src/motion/smooth.ts`), a nav that shrinks into a frosted pill once the page moves, and a
   back-to-top button after the first screen.
@@ -65,8 +68,9 @@ Night panels run 1180px wide; reading sections sit in a centred 960px container 
 2. **Intro (night):** the taped polaroid beside the mono role and place, a large serif name, the pitch, the italic
    "currently" line and Email / LinkedIn / GitHub buttons.
 3. **Selected work:** one night panel per app (JAKIM Touch, FitXP, i-Kredikom 2.0): number and meta, serif name,
-   tagline, stamp in the app's highlight, bullets, stack line, and every screen in a fan on alternating sides, with
-   the handwritten note under it. Koma stands beside FitXP's fan.
-4. **Experience:** paper cards on a timeline, 30% mono / 70% content. **Other work** and **Education:** paper cards in
-   pairs. **Areas of expertise:** the asymmetric mono / text rows. Everything stacks under 760px.
+   tagline, stamp in the app's highlight, bullets, stack line, every screen in that app's own scene, and the
+   handwritten note.
+4. **Experience:** paper cards on a timeline, 30% mono / 70% content. **Other work:** two taped notes at different
+   angles. **Areas of expertise:** full-width italic serif lines under a mono label. **Education:** ruled entries with
+   the grades as a rotated ink stamp. Everything stacks under 760px.
 5. **Get in touch (night):** email, LinkedIn and GitHub as text links. No phone number.
