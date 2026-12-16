@@ -44,7 +44,7 @@ corporate SaaS clutter.
 - **Portrait** is the full photo, uncropped, as a taped polaroid captioned "hello, I'm Imran".
 - **Koma** (Seri's companion, first stage, blue, as in the app's dark theme) stands under Seri's slider beside the note. Seri's screens are the Seri website's dark-mode renders with sample data (debug ribbon painted out).
 - **Seri** is the app once called FitXP (renamed 2026-12-07); its tokens are `--seri*`.
-- **Logo** (owner's pick, 2026-12-16, draft B "Typing tile"): `ImranMark.vue`, one soft terracotta tile with block eyes on two feet and a blinking cursor beside it, in the nav; `public/favicon.svg` is the same drawing.
+- **Logo** (owner's pick, 2026-12-16, draft B "Typing tile"): `ImranMark.vue`, one soft terracotta tile with block eyes on two feet and a blinking cursor beside it, in the nav; `public/mark.svg` is the same drawing.
 - **Section titles** are italic Newsreader with a hairline running to the edge, like the notebook's month divider.
 - Reference: Imran's Stitch mobile mock "Tactile Stationery Minimalist" (2026-11-23), adapted to a web page.
 - **Accent** (`--accent`) is for link underlines, focus rings and the one status line.
