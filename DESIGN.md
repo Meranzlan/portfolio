@@ -10,6 +10,15 @@ typography:
   mono: "JetBrains Mono (variable), 12–13px: dates, companies, stacks, tags"
 ---
 
+> **Current look: the dither world (owner, 2026-12-17).** One fixed dithered gradient behind the whole page, eased
+> to each section's scene (`src/world/`); the night panels below are melted into it (`src/world/world.css`). The page
+> is always dark (no toggle). Accent is mustard yellow: `#E3B341` on the world, `#A67C12` / `#E0B03C` in the token
+> file, with the logo and favicon in mustard too. Published apps carry Google Play / App Store links and Seri links
+> serimuka.app (`stores`, `site` in `content.ts`), as plain tags, not the stores' badges. Screens are halftone until
+> hovered or centred; headings decode from ASCII; JAKIM Touch's "Down to the native bits" exploded view sits after its
+> entry. The owner rejected the particle portrait and the ASCII footer. Sections below describe the earlier rounds where
+> they differ.
+
 # Design: Editorial Tactile Minimalism
 
 The owner's spec (2026-11-23). It replaces the FitXP dark look from 2026-11-11. Warm paper surfaces, hairline ink
