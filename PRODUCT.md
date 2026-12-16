@@ -43,7 +43,7 @@ stack (Ikko: Vue + Laravel web and a Flutter Android client on his own domain).
 
 - Sections the first version needs: who he is (with his photo), featured projects, work experience, skills,
   education and achievements, contact.
-- Featured projects (owner, 2026-11-23): JAKIM Touch (JAKIM), FitXP, i-Kredikom 2.0 (KPKT), as full cards. Everything
+- Featured projects (owner, 2026-11-23): JAKIM Touch (JAKIM), Seri (called FitXP until 2026-12-07), i-Kredikom 2.0 (KPKT), as full cards. Everything
   else (Recipease, Ikko) is a plain text entry with no visuals and no highlight.
 - Excluded until launched: MyTax Stamp Authenticity Check (LHDN, "STSDS"). Lokel Superapp (internship) is not
   featured; it stays in the experience timeline only.

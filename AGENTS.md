@@ -18,9 +18,13 @@ npm run type-check  # vue-tsc only
    (images go in `public/images/`). Components only lay content out.
 2. **Never invent claims.** No download counts, ratings, launch dates, awards or testimonials that the owner has not
    given. MyTax (LHDN) stays off the site until it launches. → `PRODUCT.md`
-3. **Editorial Tactile Minimalism** (owner, 2026-11-23; the FitXP dark look is retired). Warm paper, 1px hairline
-   borders, Newsreader headings, Inter body, JetBrains Mono metadata. No box-shadows, no gradients, no SaaS
-   clutter. Light is primary; dark follows the system or the toggle. → `DESIGN.md`
+3. **The dither world** (owner, 2026-12-17; supersedes the night panels of 2026-12-16). The whole page sits on one
+   dithered grain gradient (`src/world/DitherWorld.vue`) that changes colour and shape per section (`v-world`, scenes in
+   `src/world/world.ts`); no panels, always dark, no theme toggle. Accent is **mustard yellow** (owner: orange looked
+   too much like Claude). Newsreader headings, Inter body, JetBrains Mono metadata, 1px hairlines, no box-shadows.
+   Screens print as halftone dots until hovered or centred (`HalftoneImg.vue`), headings decode in (`v-decode`), and
+   JAKIM Touch has an exploded view (`ExplodedPhone.vue`). Rejected by the owner: particle portrait, ASCII footer.
+   Every motion honours `prefers-reduced-motion`. → `DESIGN.md`
 4. **Tokens only.** Colours, type, radii and timing come from `src/styles/tokens.css`. Never a hex in a component.
 5. **Learning project.** The owner is a Flutter developer learning Vue: conventional, readable code with a short
    *why* comment where a Vue concept first appears.

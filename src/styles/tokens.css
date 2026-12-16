@@ -1,6 +1,6 @@
 /*
  * Editorial Tactile Minimalism (owner, 2026-11-23): warm paper, hairline ink borders, an editorial serif and
- * monospace metadata. Light is primary; dark follows the system unless the visitor picks one with the toggle,
+ * monospace metadata. Since 2026-12-16 the paper is broken by night panels with a dithered grain gradient (Grain.vue). Light is primary; dark follows the system unless the visitor picks one with the toggle,
  * which sets data-theme on <html>.
  */
 :root {
@@ -9,8 +9,8 @@
   --surface-press: #eae6df;
   --ink: #1e1e1c;
   --ink-2: #7a756d;
-  --accent: #c86d51;
-  --accent-tint: #f4e6e1;
+  --accent: #a67c12;
+  --accent-tint: #f6eccf;
   --hairline: #e5e0d8;
   --device: #1e1e1c;
   --paper: #ffffff;
@@ -23,14 +23,14 @@
   --on-brand: #ffffff;
   --jakim: #0b1a5c;
   --jakim-hi: #f5c400;
-  --fitxp: #18203a;
-  --fitxp-hi: #a9c6e0;
-  --fitxp-water: #88d0d6;
+  --seri: #18203a;
+  --seri-hi: #a9c6e0;
+  --seri-water: #88d0d6;
   --ikredikom: #8e0e1f;
   --ikredikom-hi: #ffd4d9;
   /* Stamps are inked in the app colour on light paper, and in its highlight on dark paper, where navy vanishes. */
   --jakim-stamp: var(--jakim);
-  --fitxp-stamp: var(--fitxp);
+  --seri-stamp: var(--seri);
   --ikredikom-stamp: var(--ikredikom);
 
   --serif: 'Newsreader', Georgia, serif;
@@ -45,9 +45,17 @@
   --radius-card: 14px;
   --radius-control: 10px;
 
-  --container: 820px;
+  --container: 960px;
+  --wide: 1180px;
   --gutter: 24px;
   --hover: 150ms ease;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --radius-panel: 10px;
+
+  /* Night panels (hero, each project, contact) sit on a moving grain gradient in both themes, so their ink is fixed. */
+  --night-ink: #f4efe6;
+  --night-ink-2: rgba(244, 239, 230, 0.72);
+  --night-line: rgba(244, 239, 230, 0.2);
 
   color-scheme: light;
 }
@@ -58,8 +66,8 @@
   --surface-press: #232320;
   --ink: #e8e4dc;
   --ink-2: #9a948b;
-  --accent: #d97d62;
-  --accent-tint: rgba(217, 125, 98, 0.14);
+  --accent: #e0b03c;
+  --accent-tint: rgba(224, 176, 60, 0.14);
   --hairline: #2a2a27;
   --device: #33332f;
   --paper: #1c1c1a;
@@ -68,7 +76,7 @@
   --kraft: #5a4c37;
   --note: #8fa9d8;
   --jakim-stamp: var(--jakim-hi);
-  --fitxp-stamp: var(--fitxp-hi);
+  --seri-stamp: var(--seri-hi);
   --ikredikom-stamp: var(--ikredikom-hi);
   color-scheme: dark;
 }
@@ -80,8 +88,8 @@
   --surface-press: #232320;
     --ink: #e8e4dc;
     --ink-2: #9a948b;
-    --accent: #d97d62;
-    --accent-tint: rgba(217, 125, 98, 0.14);
+    --accent: #e0b03c;
+    --accent-tint: rgba(224, 176, 60, 0.14);
     --hairline: #2a2a27;
   --device: #33332f;
   --paper: #1c1c1a;
@@ -90,7 +98,7 @@
   --kraft: #5a4c37;
   --note: #8fa9d8;
   --jakim-stamp: var(--jakim-hi);
-  --fitxp-stamp: var(--fitxp-hi);
+  --seri-stamp: var(--seri-hi);
   --ikredikom-stamp: var(--ikredikom-hi);
     color-scheme: dark;
   }

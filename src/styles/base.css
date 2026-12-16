@@ -34,12 +34,12 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;
 }
 
 /* The page is a dot-grid notebook. */
 body {
   margin: 0;
+  overflow-x: clip;
   background-color: var(--canvas);
   background-image: radial-gradient(var(--dot) 1.1px, transparent 1.2px);
   background-size: 22px 22px;
@@ -100,6 +100,84 @@ a {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+/* Night panels: a moving grain gradient (Grain.vue) under light ink, the same in both themes. */
+.night {
+  position: relative;
+  isolation: isolate;
+  /* clip, not hidden: hidden would make the panel a scroll box and stop sticky children from sticking. */
+  overflow: clip;
+  border-radius: var(--radius-panel);
+  color: var(--night-ink);
+  --ink: var(--night-ink);
+  --ink-2: var(--night-ink-2);
+  --hairline: var(--night-line);
+}
+/* The top edge is punched like a ticket stub (the old journal entries' perforation). */
+.night::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  z-index: 3;
+  height: 9px;
+  background: radial-gradient(circle at 7px 0, var(--canvas) 4.5px, transparent 5px) 0 0 / 16px 9px repeat-x;
+  pointer-events: none;
+}
+.night > :not(.grain) {
+  position: relative;
+  z-index: 1;
+}
+
+/* v-tilt's light: a soft circle that follows the cursor (--mx, --my), tinted by --glow. */
+.spot {
+  position: relative;
+  transition: transform 0.5s var(--ease);
+  will-change: transform;
+}
+.spot:hover {
+  transition: transform 0.12s linear;
+}
+.spot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+  background: radial-gradient(
+    var(--spot-r, 260px) circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--glow, #fff) 22%, transparent),
+    transparent 70%
+  );
+}
+.spot:hover::after {
+  opacity: 1;
+}
+
+/* v-reveal: hidden until it scrolls in, then rises into place. */
+@media (prefers-reduced-motion: no-preference) {
+  .rv {
+    opacity: 0;
+    translate: 0 32px;
+    transition:
+      opacity 0.9s var(--ease) var(--d, 0s),
+      translate 0.9s var(--ease) var(--d, 0s);
+  }
+  .rv.in {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .spot.rv {
+    transition:
+      transform 0.5s var(--ease),
+      opacity 0.9s var(--ease) var(--d, 0s),
+      translate 0.9s var(--ease) var(--d, 0s);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

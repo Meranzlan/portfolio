@@ -1,0 +1,29 @@
+/*
+ * The dither world (experiment): the page itself is night, so every token is the night one and there are no
+ * panels. The #w id selector outranks the light/dark theme rules in tokens.css.
+ */
+html#w {
+  --canvas: #0d0d12;
+  --paper: rgba(244, 239, 230, 0.05);
+  --ink: #f4efe6;
+  --ink-2: rgba(244, 239, 230, 0.7);
+  --hairline: rgba(244, 239, 230, 0.18);
+  --accent: #e3b341;
+  --accent-tint: rgba(227, 179, 65, 0.16);
+  --dot: transparent;
+  color-scheme: dark;
+}
+html#w body {
+  background: transparent;
+}
+/* Panels melt into the world: no fill, no punched edge, no clipping. */
+html#w .night {
+  background: none;
+  border-radius: 0;
+  overflow: visible;
+  overflow-x: clip;
+}
+html#w .night::before {
+  display: none;
+}
+
