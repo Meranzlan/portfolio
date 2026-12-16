@@ -8,13 +8,13 @@ import type { Directive } from 'vue'
 export type Scene = { colors: [string, string, string, string]; shape: [number, number, number] } // aura, ribbon, eclipse weights
 
 export const scenes: Record<string, Scene> = {
-  hero: { colors: ['#121219', '#2f4a7a', '#d8c4a2', '#d97d62'], shape: [1, 0, 0] },
-  build: { colors: ['#0b0b10', '#3a2a24', '#c86d51', '#d8c4a2'], shape: [0, 0, 1] },
+  hero: { colors: ['#121219', '#2f4a7a', '#d8c4a2', '#e0b03c'], shape: [1, 0, 0] },
+  build: { colors: ['#0b0b10', '#352c18', '#c99a22', '#d8c4a2'], shape: [0, 0, 1] },
   jakim: { colors: ['#050a26', '#0b1a5c', '#7d8fd6', '#f5c400'], shape: [0, 0, 1] },
   seri: { colors: ['#0c1122', '#2b5c8f', '#a9c6e0', '#88d0d6'], shape: [0, 1, 0] },
   ikredikom: { colors: ['#170408', '#8e0e1f', '#ffd4d9', '#e3a33a'], shape: [1, 0, 0] },
-  story: { colors: ['#101013', '#24211d', '#5a4c37', '#c86d51'], shape: [0, 1, 0] },
-  contact: { colors: ['#0e0e12', '#3a2a24', '#d97d62', '#d8c4a2'], shape: [0, 0, 1] },
+  story: { colors: ['#101013', '#24211d', '#5a4e30', '#c99a22'], shape: [0, 1, 0] },
+  contact: { colors: ['#0e0e12', '#352c18', '#e0b03c', '#d8c4a2'], shape: [0, 0, 1] },
 }
 
 export const target = { name: 'hero' }

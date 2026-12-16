@@ -1,63 +1,74 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import type { Project } from '../content'
-import { night } from '../styles/night'
-import { asset } from '../asset'
-import HalftoneImg from '../world/HalftoneImg.vue'
-import KomaCompanion from './KomaCompanion.vue'
+import { computed, ref } from "vue";
+import type { Project } from "../content";
+import { night } from "../styles/night";
+import { asset } from "../asset";
+import HalftoneImg from "../world/HalftoneImg.vue";
+import KomaCompanion from "./KomaCompanion.vue";
 
 // defineProps declares what the parent passes in, like a Flutter widget's final fields.
-const props = defineProps<{ project: Project; index: number }>()
+const props = defineProps<{ project: Project; index: number }>();
 
 // computed() is a derived value that updates when its inputs change, like a getter on a Flutter widget.
-const number = computed(() => String(props.index + 1).padStart(2, '0'))
+const number = computed(() => String(props.index + 1).padStart(2, "0"));
 
 // Two scenes, so the three entries don't read as one template (owner, 2026-12-16). JAKIM Touch and Seri: the words
 // across the top, then a slider of screens with the points riding between them. i-Kredikom: its screens drop
 // onto a map like pins, beside the words.
-const scene = computed(() => (props.project.brand === 'ikredikom' ? 'pins' : 'strip'))
-const kind = computed(() => (['eclipse', 'ribbon', 'aura'] as const)[props.index % 3])
-const n = computed(() => props.project.screens.length)
-const base = computed(() => night[props.project.brand][0])
+const scene = computed(() =>
+  props.project.brand === "ikredikom" ? "pins" : "strip",
+);
+const kind = computed(
+  () => (["eclipse", "ribbon", "aura"] as const)[props.index % 3],
+);
+const n = computed(() => props.project.screens.length);
+const base = computed(() => night[props.project.brand][0]);
 
 // The slider's order: each point right after the screen it talks about (pointScreens), or spread evenly.
-type Item = { kind: 'screen'; i: number } | { kind: 'point'; i: number }
+type Item = { kind: "screen"; i: number } | { kind: "point"; i: number };
 const strip = computed<Item[]>(() => {
-  const out: Item[] = []
-  const pts = props.project.points.length
-  const paired = props.project.pointScreens
+  const out: Item[] = [];
+  const pts = props.project.points.length;
+  const paired = props.project.pointScreens;
   if (paired) {
-    paired.forEach((s, p) => out.push({ kind: 'screen', i: s }, { kind: 'point', i: p }))
+    paired.forEach((s, p) =>
+      out.push({ kind: "screen", i: s }, { kind: "point", i: p }),
+    );
     props.project.screens.forEach((_, i) => {
-      if (!paired.includes(i)) out.push({ kind: 'screen', i })
-    })
-    return out
+      if (!paired.includes(i)) out.push({ kind: "screen", i });
+    });
+    return out;
   }
-  const every = Math.max(1, Math.floor(n.value / Math.max(1, pts)))
-  let p = 0
+  const every = Math.max(1, Math.floor(n.value / Math.max(1, pts)));
+  let p = 0;
   props.project.screens.forEach((_, i) => {
-    out.push({ kind: 'screen', i })
-    if ((i + 1) % every === 0 && p < pts) out.push({ kind: 'point', i: p++ })
-  })
-  while (p < pts) out.push({ kind: 'point', i: p++ })
-  return out
-})
+    out.push({ kind: "screen", i });
+    if ((i + 1) % every === 0 && p < pts) out.push({ kind: "point", i: p++ });
+  });
+  while (p < pts) out.push({ kind: "point", i: p++ });
+  return out;
+});
 
 // The slider scrolls natively (swipe, trackpad, the buttons, arrow keys); with a mouse it can also be dragged.
-const rail = ref<HTMLElement>()
-const nudge = (dir: number) => rail.value?.scrollBy({ left: dir * rail.value.clientWidth * 0.7, behavior: 'smooth' })
-let drag: { x: number; left: number } | null = null
+const rail = ref<HTMLElement>();
+const nudge = (dir: number) =>
+  rail.value?.scrollBy({
+    left: dir * rail.value.clientWidth * 0.7,
+    behavior: "smooth",
+  });
+let drag: { x: number; left: number } | null = null;
 function down(e: PointerEvent) {
-  if (e.pointerType !== 'mouse' || !rail.value) return
-  drag = { x: e.clientX, left: rail.value.scrollLeft }
-  rail.value.classList.add('dragging')
+  if (e.pointerType !== "mouse" || !rail.value) return;
+  drag = { x: e.clientX, left: rail.value.scrollLeft };
+  rail.value.classList.add("dragging");
 }
 function move(e: PointerEvent) {
-  if (drag && rail.value) rail.value.scrollLeft = drag.left - (e.clientX - drag.x)
+  if (drag && rail.value)
+    rail.value.scrollLeft = drag.left - (e.clientX - drag.x);
 }
 function up() {
-  drag = null
-  rail.value?.classList.remove('dragging')
+  drag = null;
+  rail.value?.classList.remove("dragging");
 }
 
 // Where each dropped pin lands on the map, and its lean (i-Kredikom has four screens; extras wrap around).
@@ -66,28 +77,74 @@ const spots = [
   { x: 30, y: 2, r: 4 },
   { x: 54, y: 18, r: -3 },
   { x: 76, y: 6, r: 8 },
-]
+];
 </script>
 
 <template>
-  <section :id="project.id" v-world="project.brand" v-scene class="stage" :class="[`brand-${project.brand}`, scene]">
+  <section
+    :id="project.id"
+    v-world="project.brand"
+    v-scene
+    class="stage"
+    :class="[`brand-${project.brand}`, scene]"
+  >
     <div v-tilt="0" class="pin night" :style="{ '--base': base }">
-
       <div class="words">
         <div class="lead">
           <p v-reveal class="mono meta">
-            <span class="no">No. {{ number }}</span> · {{ project.meta.join(' · ') }}
+            <span class="no">No. {{ number }}</span> ·
+            {{ project.meta.join(" · ") }}
           </p>
           <h3 v-reveal="1" v-decode class="name">{{ project.name }}</h3>
           <p v-reveal="2" class="tagline">{{ project.tagline }}</p>
           <p v-reveal="3" class="stamp mono">{{ project.stamp }}</p>
-          <p v-if="project.summary" v-reveal="4" class="summary">{{ project.summary }}</p>
+          <p v-if="project.summary" v-reveal="4" class="summary">
+            {{ project.summary }}
+          </p>
         </div>
         <div class="detail">
           <ul v-if="scene === 'pins'" class="points">
-            <li v-for="(p, i) in project.points" :key="p" v-reveal="i + 3">{{ p }}</li>
+            <li v-for="(p, i) in project.points" :key="p" v-reveal="i + 3">
+              {{ p }}
+            </li>
           </ul>
-          <p v-reveal="4" class="mono stack"><span class="label">Built with</span> {{ project.stack.join(' · ') }}</p>
+          <p v-reveal="4" class="mono stack">
+            <span class="label">Built with</span>
+            {{ project.stack.join(" · ") }}
+          </p>
+          <p v-if="project.stores || project.site" v-reveal="5" class="stores">
+            <a
+              v-if="project.site"
+              v-tilt="8"
+              class="store"
+              :href="project.site"
+              rel="noopener"
+              target="_blank"
+            >
+              <span class="mono">Visit</span>
+              {{ project.site.replace(/^https:\/\/|\/$/g, "") }}
+            </a>
+            <template v-if="project.stores">
+              <a
+                v-tilt="8"
+                class="store"
+                :href="project.stores.play"
+                rel="noopener"
+                target="_blank"
+              >
+                <span class="mono">Get it on</span> Google Play
+              </a>
+              <a
+                v-tilt="8"
+                class="store"
+                :href="project.stores.apple"
+                rel="noopener"
+                target="_blank"
+              >
+                <span class="mono">Download on the</span> App Store
+              </a>
+            </template>
+          </p>
         </div>
       </div>
 
@@ -108,21 +165,48 @@ const spots = [
           @keydown.left.prevent="nudge(-1)"
         >
           <template v-for="(it, k) in strip" :key="`${it.kind}-${it.i}`">
-            <figure v-if="it.kind === 'screen'" class="phone" :style="{ '--i': k }">
-              <HalftoneImg :src="asset(project.screens[it.i]!.src)" :alt="project.screens[it.i]!.alt" />
+            <figure
+              v-if="it.kind === 'screen'"
+              class="phone"
+              :style="{ '--i': k }"
+            >
+              <HalftoneImg
+                :src="asset(project.screens[it.i]!.src)"
+                :alt="project.screens[it.i]!.alt"
+              />
             </figure>
             <p v-else class="card-point" :style="{ '--i': k }">
-              <span class="mono step-no">{{ String(it.i + 1).padStart(2, '0') }}</span>
+              <span class="mono step-no">{{
+                String(it.i + 1).padStart(2, "0")
+              }}</span>
               {{ project.points[it.i] }}
             </p>
           </template>
         </div>
         <div class="under">
-          <KomaCompanion v-if="project.companion" class="companion" :size="52" />
+          <KomaCompanion
+            v-if="project.companion"
+            class="companion"
+            :size="52"
+          />
           <p v-if="project.note" class="note">{{ project.note }}</p>
           <span class="arrows">
-            <button type="button" class="arrow" aria-label="Previous" @click="nudge(-1)">←</button>
-            <button type="button" class="arrow" aria-label="Next" @click="nudge(1)">→</button>
+            <button
+              type="button"
+              class="arrow"
+              aria-label="Previous"
+              @click="nudge(-1)"
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              class="arrow"
+              aria-label="Next"
+              @click="nudge(1)"
+            >
+              →
+            </button>
           </span>
         </div>
       </div>
@@ -150,6 +234,37 @@ const spots = [
 </template>
 
 <style scoped>
+/* Store links for apps that are out: plain ink tags, not the stores' own badges. */
+.stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0 0;
+}
+.store {
+  display: grid;
+  padding: 8px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  line-height: 1.2;
+  transition:
+    border-color var(--hover),
+    background-color var(--hover);
+}
+.store .mono {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.store:hover {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
 .brand-jakim {
   --glow: var(--jakim-hi);
 }
@@ -256,7 +371,11 @@ const spots = [
   padding-right: 0;
 }
 .strip .scrim {
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--base) 82%, transparent) 30%, transparent 60%);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--base) 82%, transparent) 30%,
+    transparent 60%
+  );
 }
 .strip .words {
   display: grid;
@@ -365,12 +484,17 @@ const spots = [
   order: 2;
 }
 .pins .scrim {
-  background: linear-gradient(to left, color-mix(in srgb, var(--base) 82%, transparent) 30%, transparent 62%);
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--base) 82%, transparent) 30%,
+    transparent 62%
+  );
 }
 .pins-art {
   min-height: 560px;
   /* The map: a dot grid fading at the edges. */
-  background: radial-gradient(var(--night-line) 1.2px, transparent 1.4px) 0 0 / 20px 20px;
+  background: radial-gradient(var(--night-line) 1.2px, transparent 1.4px) 0 0 /
+    20px 20px;
   -webkit-mask: radial-gradient(ellipse at 50% 45%, #000 45%, transparent 75%);
   mask: radial-gradient(ellipse at 50% 45%, #000 45%, transparent 75%);
 }
@@ -452,7 +576,11 @@ const spots = [
   .scrim,
   .strip .scrim,
   .pins .scrim {
-    background: linear-gradient(to bottom, color-mix(in srgb, var(--base) 80%, transparent) 45%, transparent 85%);
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--base) 80%, transparent) 45%,
+      transparent 85%
+    );
   }
   .rail {
     gap: 16px;

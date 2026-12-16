@@ -4,9 +4,7 @@ import { profile, projects, experience, otherWork, skills, education } from './c
 import { asset } from './asset'
 import { scrollToEl } from './motion/smooth'
 import DitherWorld from './world/DitherWorld.vue'
-import ParticlePortrait from './world/ParticlePortrait.vue'
 import ExplodedPhone from './world/ExplodedPhone.vue'
-import AsciiMark from './world/AsciiMark.vue'
 import ProjectCard from './components/ProjectCard.vue'
 import ImranMark from './components/ImranMark.vue'
 
@@ -101,7 +99,7 @@ function jump(e: MouseEvent) {
         <div v-tilt="0" class="intro night">
           <figure v-reveal v-tilt="10" class="polaroid">
             <span class="tape" aria-hidden="true"></span>
-            <ParticlePortrait :src="asset(profile.portrait.src)" :alt="profile.portrait.alt" />
+            <img :src="asset(profile.portrait.src)" :alt="profile.portrait.alt" width="800" height="800" />
             <figcaption>hello, I’m Imran</figcaption>
           </figure>
           <div class="intro-words">
@@ -214,7 +212,6 @@ function jump(e: MouseEvent) {
     </main>
 
     <footer class="wrap mono foot">
-      <AsciiMark />
       <p>© {{ year }} {{ profile.fullName }}</p>
     </footer>
 

@@ -34,6 +34,10 @@ export interface Project {
   pointScreens?: number[]
   /** Shows the app's companion, Koma, in the card's corner. */
   companion?: boolean
+  /** Store pages, for apps that are out. */
+  stores?: { play: string; apple: string }
+  /** The app's own website. */
+  site?: string
 }
 
 export interface Role {
@@ -84,6 +88,10 @@ export const projects: Project[] = [
   {
     id: 'jakim-touch',
     brand: 'jakim',
+    stores: {
+      play: 'https://play.google.com/store/apps/details?id=my.gov.onegovappstore.jakimtouch',
+      apple: 'https://apps.apple.com/my/app/jakim-touch/id1599451186',
+    },
     stamp: 'In service · iOS · Android · Huawei',
     note: 'The compass needle settles instead of jittering.',
     name: 'JAKIM Touch',
@@ -111,6 +119,7 @@ export const projects: Project[] = [
   {
     id: 'seri',
     brand: 'seri',
+    site: 'https://serimuka.app/',
     stamp: 'In progress · not on the stores yet',
     note: 'Koma, the first companion, lives in the corner of every page.',
     name: 'Seri',
@@ -140,6 +149,10 @@ export const projects: Project[] = [
   {
     id: 'i-kredikom',
     brand: 'ikredikom',
+    stores: {
+      play: 'https://play.google.com/store/apps/details?id=my.gov.onegovappstore.iKrediKom',
+      apple: 'https://apps.apple.com/my/app/i-kredikom/id1457648577',
+    },
     stamp: 'In service · 4 languages',
     note: 'The calculator follows the legal caps in the Acts.',
     name: 'i-Kredikom 2.0',

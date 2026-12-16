@@ -9,8 +9,8 @@
   --surface-press: #eae6df;
   --ink: #1e1e1c;
   --ink-2: #7a756d;
-  --accent: #c86d51;
-  --accent-tint: #f4e6e1;
+  --accent: #a67c12;
+  --accent-tint: #f6eccf;
   --hairline: #e5e0d8;
   --device: #1e1e1c;
   --paper: #ffffff;
@@ -66,8 +66,8 @@
   --surface-press: #232320;
   --ink: #e8e4dc;
   --ink-2: #9a948b;
-  --accent: #d97d62;
-  --accent-tint: rgba(217, 125, 98, 0.14);
+  --accent: #e0b03c;
+  --accent-tint: rgba(224, 176, 60, 0.14);
   --hairline: #2a2a27;
   --device: #33332f;
   --paper: #1c1c1a;
@@ -88,8 +88,8 @@
   --surface-press: #232320;
     --ink: #e8e4dc;
     --ink-2: #9a948b;
-    --accent: #d97d62;
-    --accent-tint: rgba(217, 125, 98, 0.14);
+    --accent: #e0b03c;
+    --accent-tint: rgba(224, 176, 60, 0.14);
     --hairline: #2a2a27;
   --device: #33332f;
   --paper: #1c1c1a;
